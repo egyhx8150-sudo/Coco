@@ -1,0 +1,55 @@
+name: Build COCO APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: coco_project/coco_emerald_flutter
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: coco_project/coco_emerald_flutter
+        run: flutter analyze
+
+      - name: Run tests
+        working-directory: coco_project/coco_emerald_flutter
+        run: flutter test
+
+      - name: Build APK
+        working-directory: coco_project/coco_emerald_flutter
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: COCO-Android-APK
+          path: coco_project/coco_emerald_flutter/build/app/outputs/flutter-apk/app-release.apk
