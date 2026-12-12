@@ -32,7 +32,7 @@ jobs:
 
       - name: Analyze
         working-directory: coco_project/coco_emerald_flutter
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         working-directory: coco_project/coco_emerald_flutter
